@@ -23,8 +23,3 @@ const Mainroutes = () => {
 }
 
 export default Mainroutes
-
-
-
-
-
