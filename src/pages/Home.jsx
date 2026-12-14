@@ -1,11 +1,11 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { recipecontext } from '../Context/RecipeContext'
 import RecipeCart from '../components/RecipeCart'
-import { FaUtensils, FaBookOpen, FaHeart, FaRegClock } from 'react-icons/fa'
+import { FaUtensils, FaBookOpen, FaHeart, FaRegHeart, FaRegClock } from 'react-icons/fa'
 
 const Home = () => {
-  const { data } = useContext(recipecontext)
+  const { data, isFav, toggleFav } = useContext(recipecontext)
   const [activeCategory, setActiveCategory] = useState('All')
 
  
@@ -17,7 +17,8 @@ const Home = () => {
     : data.filter(recipe => recipe.Category === activeCategory)
 
 
-  const featuredRecipes = [...data].sort(() => 0.5 - Math.random()).slice(0, 3)
+  // sirf data badalne pe shuffle, har render pe nahi
+  const featuredRecipes = useMemo(() => [...data].sort(() => 0.5 - Math.random()).slice(0, 3), [data.length])
 
   return (
     <div className="min-h-screen bg-amber-50 text-gray-800 px-4 sm:px-6 lg:px-8 py-6">
@@ -118,8 +119,14 @@ const Home = () => {
                     alt={recipe.title} 
                     className="w-full h-40 sm:h-48 object-cover"
                   />
-                  <button className="absolute top-3 right-3 bg-white p-1.5 sm:p-2 rounded-full shadow-md hover:bg-orange-50 transition duration-300">
-                    <FaHeart className="text-orange-500 text-sm sm:text-base" />
+                  <button
+                    onClick={() => toggleFav(recipe)}
+                    aria-label={isFav(recipe.id) ? 'Remove from favorites' : 'Add to favorites'}
+                    className="absolute top-3 right-3 bg-white p-1.5 sm:p-2 rounded-full shadow-md hover:bg-orange-50 transition duration-300"
+                  >
+                    {isFav(recipe.id)
+                      ? <FaHeart className="text-orange-500 text-sm sm:text-base" />
+                      : <FaRegHeart className="text-orange-500 text-sm sm:text-base" />}
                   </button>
                 </div>
                 <div className="p-4 sm:p-5">

@@ -14,11 +14,11 @@ import {
 } from "react-icons/fa";
 
 const SingleRecipe = () => {
-  const { data, setData } = useContext(recipecontext);
+  const { data, setData, isFav, toggleFav, removeFav } = useContext(recipecontext);
   const params = useParams();
   const recipe = data.find((recipe) => params.id == recipe.id);
   const [isEditing, setIsEditing] = useState(false);
-  const { register, handleSubmit, reset } = useForm({
+  const { register, handleSubmit } = useForm({
     defaultValues: {
       image: recipe?.image,
       title: recipe?.title,
@@ -30,14 +30,11 @@ const SingleRecipe = () => {
   });
   const navigate = useNavigate();
 
-  const [fav, setFav] = useState(JSON.parse(localStorage.getItem("fav")) || []);
-
   const SubmitHandler = (recipe) => {
     const index = data.findIndex((recipe) => recipe.id == params.id);
     const copydata = [...data];
     copydata[index] = { ...copydata[index], ...recipe };
     setData(copydata);
-    localStorage.setItem("recipes", JSON.stringify(copydata));
     toast.success("Recipe updated successfully");
     setIsEditing(false);
   };
@@ -45,29 +42,27 @@ const SingleRecipe = () => {
   const DeleteHandler = (e) => {
     e.preventDefault();
     if (window.confirm("Are you sure you want to delete this recipe?")) {
-      const filteredData = data.filter((recipe) => recipe.id !== params.id);
-      setData(filteredData);
-      localStorage.setItem("recipes", JSON.stringify(filteredData));
-      const filteredFav = fav.filter((f) => f.id !== params.id);
-      localStorage.setItem("fav", JSON.stringify(filteredFav));
+      setData(data.filter((recipe) => recipe.id != params.id));
+      removeFav(params.id);
       toast.success("Recipe deleted successfully");
       navigate("/recipes");
     }
   };
 
-  const handleFav = () => {
-    let copyfav = [...fav];
-    copyfav.push(recipe);
-    setFav(copyfav);
-    localStorage.setItem("fav", JSON.stringify(copyfav));
-    toast.success("Recipe added to favorites");
-  };
-
-  const Unfav = () => {
-    const filterfav = fav.filter((f) => f.id != recipe.id);
-    setFav(filterfav);
-    localStorage.setItem("fav", JSON.stringify(filterfav));
-    toast.success("Recipe removed from favorites");
+  // mobile pe native share sheet, warna link copy
+  const ShareHandler = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: recipe.title, text: `Check out this recipe: ${recipe.title}`, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Recipe link copied");
+      }
+    } catch (err) {
+      // user ne share sheet band kar di — koi error nahi dikhana
+      if (err.name !== "AbortError") toast.error("Share nahi ho paya");
+    }
   };
 
   return recipe ? (
@@ -104,10 +99,10 @@ const SingleRecipe = () => {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-wrap gap-4 mb-8">
           <button
-            onClick={fav.find((f) => f.id == recipe.id) ? Unfav : handleFav}
+            onClick={() => toggleFav(recipe)}
             className="flex items-center px-4 py-2 bg-orange-100 text-orange-800 rounded-lg hover:bg-orange-200 transition duration-300"
           >
-            {fav.find((f) => f.id == recipe.id) ? (
+            {isFav(recipe.id) ? (
               <>
                 <FaHeart className="mr-2 text-orange-500" /> Saved
               </>
@@ -124,7 +119,10 @@ const SingleRecipe = () => {
             <FaEdit className="mr-2" /> Edit Recipe
           </button>
 
-          <button className="flex items-center px-4 py-2 bg-orange-100 text-orange-800 rounded-lg hover:bg-orange-200 transition duration-300">
+          <button
+            onClick={ShareHandler}
+            className="flex items-center px-4 py-2 bg-orange-100 text-orange-800 rounded-lg hover:bg-orange-200 transition duration-300"
+          >
             <FaShare className="mr-2" /> Share
           </button>
         </div>
@@ -137,7 +135,7 @@ const SingleRecipe = () => {
                   Ingredients
                 </h2>
                 <ul className="space-y-3">
-                  {recipe.ingredients?.split("\n").map((ingredient, index) => (
+                  {(Array.isArray(recipe.ingredients) ? recipe.ingredients : recipe.ingredients?.split("\n") ?? []).map((ingredient, index) => (
                     <li key={index} className="flex items-start">
                       <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 mr-2 flex-shrink-0"></span>
                       <span className="text-gray-700">{ingredient}</span>

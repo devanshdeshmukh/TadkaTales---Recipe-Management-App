@@ -1,6 +1,6 @@
 import { nanoid } from "nanoid";
 import React, { useContext } from "react";
-import { set, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { recipecontext } from "../Context/RecipeContext";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +15,6 @@ const Create = () => {
     const copydata = [...data];
     copydata.push(recipe);
     setData(copydata);
-    localStorage.setItem("recipes", JSON.stringify(copydata));
     toast.success("new recipe added successfully");
     reset();
     navigate("/recipes");

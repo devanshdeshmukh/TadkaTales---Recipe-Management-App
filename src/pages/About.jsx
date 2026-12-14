@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { FaUtensils, FaUserFriends, FaHeart, FaBookOpen } from "react-icons/fa";
 
 const About = () => {
@@ -113,9 +114,9 @@ const About = () => {
               creativity in the kitchen and foster a supportive community of
               food enthusiasts from all walks of life.
             </p>
-            <button className="bg-orange-500 text-white px-8 py-3 rounded-lg hover:bg-orange-600 transition duration-300">
+            <Link to="/create" className="inline-block bg-orange-500 text-white px-8 py-3 rounded-lg hover:bg-orange-600 transition duration-300">
               Join Our Community
-            </button>
+            </Link>
           </div>
         </div>
 
